@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap');
+  :root {
+    --bg: #f0f4f8; --surface: #ffffff; --surface2: #e8eff6; --border: #c8d8e8;
+    --accent: #0066cc; --accent2: #d63050; --accent3: #b07a00;
+    --text: #1a2a3a; --text-dim: #6a8aaa; --green: #0a7a4a;
+    --mono: 'Share Tech Mono', monospace; --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+  header { background: #fff; border-bottom: 2px solid var(--border); padding: 18px 32px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .logo { font-family: var(--mono); color: var(--accent); font-size: 1.3rem; letter-spacing: 2px; }
+  .logo span { color: var(--accent2); }
+  .badge { background: rgba(214,48,80,0.1); border: 1px solid var(--accent2); color: var(--accent2); font-family: var(--mono); font-size: 0.6rem; padding: 3px 8px; letter-spacing: 2px; border-radius: 2px; }
+  .layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 62px); }
+  .left-panel { background: var(--surface); border-right: 2px solid var(--border); padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; }
+  .phase-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); letter-spacing: 2px; }
+  .phase-title { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .step-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; border: 1px solid transparent; transition: all 0.2s; }
+  .step-item.active { background: rgba(0,102,204,0.08); border-color: rgba(0,102,204,0.3); color: var(--accent); }
+  .step-item.done { color: var(--green); }
+  .step-item.inactive { color: var(--text-dim); }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.65rem; flex-shrink: 0; }
+  .step-item.active .step-num { background: var(--accent); color: #fff; }
+  .step-item.done .step-num { background: var(--green); color: #fff; }
+  .step-item.inactive .step-num { background: var(--surface2); color: var(--text-dim); }
+  .preview-wrap { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .preview-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); letter-spacing: 2px; }
+  .email-preview { background: #fff; border: 1px solid #d0d8e0; border-radius: 6px; overflow: hidden; font-family: Arial, sans-serif; font-size: 12px; color: #222; min-height: 200px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .ep-header { background: #f5f7fa; border-bottom: 1px solid #dde3ea; padding: 10px 12px; }
+  .ep-row { display: flex; gap: 6px; margin-bottom: 4px; font-size: 11px; }
+  .ep-label { color: #888; min-width: 46px; }
+  .ep-body { padding: 12px; line-height: 1.6; }
+  .ep-cta { display: inline-block; margin-top: 10px; background: #0078d4; color: white; padding: 7px 16px; border-radius: 3px; font-size: 12px; text-decoration: none; }
+  .ep-empty { color: #aaa; font-style: italic; font-size: 11px; padding: 20px 12px; }
+  .right-panel { padding: 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+  .section-tag { font-family: var(--mono); font-size: 0.65rem; color: var(--accent2); letter-spacing: 2px; }
+  .section-title { font-size: 1.5rem; font-weight: 800; line-height: 1.2; color: var(--text); margin-top: 4px; }
+  .choice-grid { display: flex; flex-direction: column; gap: 14px; }
+  .choice-group { display: flex; flex-direction: column; gap: 8px; }
+  .choice-q { font-size: 0.85rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .q-tag { font-family: var(--mono); font-size: 0.6rem; color: var(--text-dim); background: var(--surface2); padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .opt-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 6px; cursor: pointer; font-family: var(--sans); font-size: 0.82rem; text-align: left; transition: all 0.15s; display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .opt-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,102,204,0.05); }
+  .opt-btn.selected { border-color: var(--accent); background: rgba(0,102,204,0.08); color: var(--accent); }
+  .opt-sublabel { font-size: 0.7rem; opacity: 0.65; font-family: var(--mono); margin-top: 2px; }
+  .opt-why { font-size: 0.7rem; color: var(--text-dim); font-family: var(--mono); }
+  .opt-btn.selected .opt-why { color: rgba(0,102,204,0.7); }
+  .why-box { background: rgba(176,122,0,0.07); border: 1px solid rgba(176,122,0,0.3); border-radius: 4px; padding: 12px 14px; font-size: 0.78rem; color: var(--accent3); font-family: var(--mono); line-height: 1.6; display: none; }
+  .why-box.show { display: block; }
+  .context-note { background: rgba(0,102,204,0.06); border: 1px solid rgba(0,102,204,0.2); border-radius: 6px; padding: 10px 14px; font-size: 0.78rem; color: var(--accent); font-family: var(--mono); line-height: 1.5; }
+  .nav-row { display: flex; gap: 12px; margin-top: 8px; }
+  .btn { padding: 11px 24px; border-radius: 6px; border: none; font-family: var(--sans); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #0055aa; box-shadow: 0 4px 12px rgba(0,102,204,0.3); }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--text-dim); color: var(--text); }
+  .btn-sm { padding: 8px 16px; font-size: 0.78rem; }
+  .consequence-box { background: rgba(214,48,80,0.05); border: 1px solid rgba(214,48,80,0.25); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .con-title { font-size: 0.75rem; font-family: var(--mono); color: var(--accent2); letter-spacing: 2px; }
+  .con-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .con-col h4 { font-size: 0.75rem; margin-bottom: 6px; }
+  .con-col.attacker h4 { color: var(--accent2); }
+  .con-col.victim h4 { color: var(--green); }
+  .con-col ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .con-col ul li { font-size: 0.75rem; font-family: var(--mono); color: var(--text-dim); padding-left: 12px; position: relative; }
+  .con-col ul li::before { content: '›'; position: absolute; left: 0; }
+  .flags-list { display: flex; flex-direction: column; gap: 8px; }
+  .flag-item { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 6px; padding: 10px 12px; border-left: 3px solid var(--accent2); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .flag-num { font-family: var(--mono); font-size: 0.7rem; color: var(--accent2); min-width: 20px; margin-top: 1px; }
+  .flag-text { font-size: 0.8rem; line-height: 1.5; }
+  .flag-text strong { color: var(--text); display: block; font-size: 0.82rem; margin-bottom: 2px; }
+  .flag-text span { color: var(--text-dim); font-family: var(--mono); font-size: 0.72rem; }
+  .quiz-progress { display: flex; align-items: center; gap: 10px; }
+  .progress-bar { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-label { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); white-space: nowrap; }
+  .quiz-card { background: #fff; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
+  .quiz-card-header { background: var(--surface2); padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .quiz-q-num { font-family: var(--mono); font-size: 0.65rem; color: var(--accent2); letter-spacing: 2px; margin-bottom: 4px; }
+  .quiz-q-text { font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .quiz-card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 6px; cursor: pointer; font-family: var(--sans); font-size: 0.82rem; text-align: left; transition: all 0.15s; width: 100%; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,102,204,0.05); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(10,122,74,0.08); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--accent2); background: rgba(214,48,80,0.08); color: var(--accent2); }
+  .quiz-feedback { font-family: var(--mono); font-size: 0.75rem; padding: 10px 14px; border-radius: 6px; display: none; line-height: 1.5; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: rgba(10,122,74,0.08); color: var(--green); border: 1px solid rgba(10,122,74,0.2); }
+  .quiz-feedback.bad { background: rgba(214,48,80,0.08); color: var(--accent2); border: 1px solid rgba(214,48,80,0.2); }
+  .score-box { text-align: center; padding: 28px; background: #fff; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .score-num { font-size: 3rem; font-weight: 800; font-family: var(--mono); }
+  .score-label { font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; }
+  .score-msg { font-size: 1rem; font-weight: 700; margin-top: 12px; color: var(--text); }
+  .round-badge { display: inline-block; background: rgba(0,102,204,0.1); border: 1px solid rgba(0,102,204,0.3); color: var(--accent); font-family: var(--mono); font-size: 0.65rem; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BUILD-A-<span>PHISH</span></div>
+  <div class="badge">EDUCATIONAL SIMULATION</div>
+</header>
+<div class="layout">
+  <div class="left-panel">
+    <div>
+      <div class="phase-label">CURRENT PHASE</div>
+      <div class="phase-title" id="phaseTitle">Phase 1 — The Brief</div>
+    </div>
+    <div class="steps" id="stepsList"></div>
+    <div class="preview-wrap">
+      <div class="preview-label">LIVE EMAIL PREVIEW</div>
+      <div class="email-preview" id="emailPreview">
+        <div class="ep-empty">Your phishing email will appear here as you build it...</div>
+      </div>
+    </div>
+  </div>
+  <div class="right-panel" id="rightPanel"></div>
+</div>
+<script>
+// ── SAFE STRING HELPERS ───────────────────────────────────────────────────────
+// All apostrophes in user-visible strings are replaced with the HTML entity &apos;
+// before being placed into onclick attributes, preventing attribute breakage.
+function safeEncode(str) {
+  return encodeURIComponent(str);
+}
+
+const steps = [
+  { id: 'brief',   label: 'Choose Target & Goal' },
+  { id: 'sender',  label: 'Craft the Sender' },
+  { id: 'subject', label: 'Write the Subject Line' },
+  { id: 'body',    label: 'Build the Email Body' },
+  { id: 'cta',     label: 'Add the Hook' },
+  { id: 'reveal',  label: 'Red Flag Reveal' },
+  { id: 'quiz',    label: 'Reflection Quiz' },
+];
+const phases = ['Phase 1 — The Brief','Phase 2 — Build the Email','Phase 2 — Build the Email','Phase 2 — Build the Email','Phase 2 — Build the Email','Phase 3 — The Reveal','Phase 3 — The Reveal'];
+
+let currentStep = 0, choices = {}, quizDone = false;
+let quizRound = 1, quizAnswers = [], currentQ = 0, roundQuestions = [];
+
+// ── DATA: kept as JS objects, never interpolated raw into onclick ──────────────
+
+function getSenderOptions() {
+  const t = choices.target;
+  if (t === 'employee') return [
+    { val:'internal',     label:'Fake internal IT address',  sublabel:'it-helpdesk@globalcorp-support.net', why:'Employees trust internal-sounding domains — globalcorp looks like their own company at a glance' },
+    { val:'hr',           label:'Spoofed HR department',      sublabel:'hr.noreply@companyhub-portal.com',   why:'HR emails get opened immediately — payroll, benefits, and policies are always relevant' },
+    { val:'display_corp', label:'Spoofed display name',       sublabel:'Display: "IT Support" | real: itsupport22@gmail.com', why:'Many email clients hide the real address — employees see IT Support and never question it' },
+  ];
+  if (t === 'student') return [
+    { val:'uni',          label:'Fake university portal',     sublabel:'noreply@studentportal-help.co',      why:'Students use university systems daily — a familiar-sounding portal gets clicks without suspicion' },
+    { val:'spotify',      label:'Spoofed streaming service',  sublabel:'billing@spotify-accounts.net',       why:'Students almost all have streaming subscriptions — a billing issue feels urgent and personal' },
+    { val:'display_uni',  label:'Spoofed display name',       sublabel:'Display: "Student Finance" | real: finance22@gmail.com', why:'Student Finance emails are always opened — financial aid is high stakes for students' },
+  ];
+  return [
+    { val:'lookalike',    label:'Lookalike domain',           sublabel:'security@paypa1.com (digit swap)',   why:'Shoppers use PayPal constantly — one character swap is nearly invisible at a glance' },
+    { val:'subdomain',    label:'Fake subdomain',             sublabel:'noreply@amazon.support-secure.com',  why:'People see amazon first and stop reading — the real domain is support-secure.com' },
+    { val:'display_shop', label:'Spoofed display name',       sublabel:'Display: "PayPal Security" | real: xkj22@gmail.com', why:'Many email clients show only the display name — victims never see the real address' },
+  ];
+}
+
+function getSubjectOptions() {
+  const t = choices.target || 'shopper';
+  const subLabels = {
+    urgency:   { employee:'[URGENT] Your company account will be locked in 24 hours', student:'URGENT: Your university account access is being revoked', shopper:'URGENT: Your account will be suspended in 24 hours' },
+    reward:    { employee:'You have been selected for a staff appreciation bonus!',    student:'Congratulations! You have won a 200 pound Amazon student voucher', shopper:'Congratulations! Your $500 gift card is ready to claim' },
+    authority: { employee:'[ACTION REQUIRED] Mandatory Password Reset — IT Security', student:'[ACTION REQUIRED] Student Records Update — Registry Office', shopper:'[ACTION REQUIRED] Verify Your Payment Method — Account Team' },
+  };
+  return [
+    { val:'urgency',   label:'Urgency / Fear',      icon:'⚠️', sublabel:subLabels.urgency[t],   why:'Fear short-circuits rational thought — victims act before they think to verify' },
+    { val:'reward',    label:'Reward / Excitement', icon:'🎁', sublabel:subLabels.reward[t],    why:'Excitement lowers scepticism — anticipation of a reward overwhelms caution' },
+    { val:'authority', label:'Authority / Official',icon:'🏛️', sublabel:subLabels.authority[t], why:'Authority impersonation creates compliance pressure — people do not question management or IT' },
+  ];
+}
+
+const bodyOptions = {
+  urgency: {
+    greeting: { q:'How do you open the email?', tag:'GREETING STRATEGY', options:[
+      { val:'generic',    label:'Generic greeting',  sublabel:'Dear Valued Customer,', why:'Generic greetings are a mass-phish giveaway — but fear in the subject keeps people reading anyway' },
+      { val:'firstname',  label:'First name',         sublabel:'Dear Sarah,',           why:'A name from a data breach or LinkedIn creates false familiarity and makes the threat feel personal' },
+    ]},
+    pressure: { q:'What urgent threat do you describe?', tag:'PRESSURE TECHNIQUE', options:[
+      { val:'suspend',  label:'Imminent account suspension', icon:'⏱️', sublabel:'Your account will be permanently closed in 24 hours unless you verify.', why:'A countdown to account loss creates panic — people act before they stop to think' },
+      { val:'breach',   label:'Suspicious login detected',   icon:'🌍', sublabel:'We detected a sign-in from Russia at 2:14 AM. Secure your account now.', why:'Fake specificity like location and time feels credible and personal — it bypasses scepticism' },
+      { val:'overdue',  label:'Overdue payment warning',     icon:'💸', sublabel:'Your payment is overdue. Failure to act may result in legal proceedings.', why:'Legal threats trigger fear of consequences, overriding rational evaluation' },
+    ]},
+  },
+  reward: {
+    greeting: { q:'How do you open the email?', tag:'GREETING STRATEGY', options:[
+      { val:'generic',   label:'Generic greeting', sublabel:'Dear Valued Customer,', why:'Generic openers are common in bulk reward emails — victims are used to them from real loyalty programmes' },
+      { val:'firstname', label:'First name',        sublabel:'Dear Sarah,',           why:'Personalisation makes the reward feel individually selected rather than a random scam blast' },
+    ]},
+    pressure: { q:'How do you create urgency around the reward?', tag:'PRESSURE TECHNIQUE', options:[
+      { val:'expiry',   label:'Prize expires soon',         icon:'🎁', sublabel:'Your reward is reserved — claim it within 48 hours before it expires.',       why:'Expiry deadlines exploit loss aversion — people fear missing out more than they value the gain' },
+      { val:'limited',  label:'Limited slots remaining',    icon:'🏆', sublabel:'Only 3 rewards left for your region. You have been pre-selected — confirm now.', why:'Scarcity triggers competitive instinct — acting fast feels more important than acting carefully' },
+      { val:'survey',   label:'One quick step to claim',    icon:'📋', sublabel:'Complete a 30-second survey to receive your reward.',                           why:'A low-effort ask lowers the victims guard — it feels harmless so they proceed without caution' },
+    ]},
+  },
+  authority: {
+    greeting: { q:'How do you open the email?', tag:'GREETING STRATEGY', options:[
+      { val:'generic',   label:'Generic department greeting', sublabel:'Dear Employee, / Dear Student,', why:'Formal but generic — matches the tone of mass institutional communications perfectly' },
+      { val:'firstname', label:'First name',                   sublabel:'Dear Sarah,',                    why:'IT and admin teams sometimes use names — personalisation makes it feel like a targeted legitimate request' },
+    ]},
+    pressure: { q:'What authority-based instruction do you give?', tag:'PRESSURE TECHNIQUE', options:[
+      { val:'pwreset', label:'Mandatory password reset',          icon:'🔐', sublabel:'All users must reset passwords by EOD Friday due to a security audit.', why:'Organisation-wide mandates feel official and non-optional — users comply without questioning' },
+      { val:'policy',  label:'Policy compliance required',        icon:'📋', sublabel:'Your account is non-compliant. Verify immediately to avoid suspension.', why:'Fear of professional or academic consequences stops victims from pausing to verify the email' },
+      { val:'ceo',     label:'Urgent request from leadership',    icon:'👔', sublabel:'Hi Sarah, I need you to action this request urgently. — Director',      why:'Hierarchy pressure means people do not question or delay requests from the top' },
+    ]},
+  },
+};
+
+const ctaOptions = {
+  urgency: [
+    { val:'fakelink',   label:'Fake login page',        sublabel:'Button: Verify My Account — goes to phishing site', why:'Urgency pushes victims straight to the fake login without hovering to check the URL first' },
+    { val:'attachment', label:'Malicious attachment',   sublabel:'See attached notice — open immediately',             why:'An urgent document gets opened reflexively when someone is already panicking' },
+  ],
+  reward: [
+    { val:'survey',   label:'Fake claim form',                sublabel:'Button: Claim My Reward — goes to data-harvesting form', why:'A short claim form collects personal details and card numbers under a plausible cover' },
+    { val:'fakelink', label:'Fake login to verify identity',  sublabel:'Button: Sign In to Claim — goes to phishing login page', why:'Requiring a login to claim a prize harvests full credentials under cover of excitement' },
+  ],
+  authority: [
+    { val:'fakelink',   label:'Fake portal login',             sublabel:'Button: Reset My Password — goes to fake IT or uni portal', why:'Users expect to log in for IT tasks — the fake portal captures credentials seamlessly' },
+    { val:'reply',      label:'Reply with credentials',        sublabel:'Reply with your current password so we can migrate your account', why:'Impersonating IT asking for credentials by reply works in organisations with less security training' },
+    { val:'attachment', label:'Malicious policy document',     sublabel:'See attached compliance form — complete and return by EOD', why:'An official form attachment feels routine for compliance tasks — macros run silently in the background' },
+  ],
+};
+
+// ── SENDER PREVIEW STRING ─────────────────────────────────────────────────────
+function getSenderString(val) {
+  const m = {
+    internal:     'it-helpdesk@globalcorp-support.net',
+    hr:           'hr.noreply@companyhub-portal.com',
+    display_corp: '<b style="color:#c00">IT Support</b> &lt;itsupport22@gmail.com&gt;',
+    uni:          'noreply@studentportal-help.co',
+    spotify:      'billing@spotify-accounts.net',
+    display_uni:  '<b style="color:#c00">Student Finance</b> &lt;finance22@gmail.com&gt;',
+    lookalike:    'security@paypa1.com',
+    subdomain:    'noreply@amazon.support-secure.com',
+    display_shop: '<b style="color:#c00">PayPal Security</b> &lt;xkj22@gmail.com&gt;',
+  };
+  return m[val] || '—';
+}
+
+// ── PREVIEW ───────────────────────────────────────────────────────────────────
+function updatePreview() {
+  const c = choices;
+  const el = document.getElementById('emailPreview');
+  if (!c.target && !c.senderType) { el.innerHTML = '<div class="ep-empty">Your phishing email will appear here as you build it...</div>'; return; }
+
+  const subjectMap = {
+    urgency:   { employee:'⚠️ [URGENT] Your company account will be locked in 24 hours', student:'⚠️ URGENT: Your university account access is being revoked', shopper:'⚠️ URGENT: Your account will be suspended in 24 hours' },
+    reward:    { employee:'🎁 You have been selected for a staff appreciation bonus!',    student:'🎉 Congratulations! You have won a £200 Amazon student voucher', shopper:'🎁 Congratulations! Your $500 gift card is ready to claim' },
+    authority: { employee:'[ACTION REQUIRED] Mandatory Password Reset — IT Security',    student:'[ACTION REQUIRED] Student Records Update — Registry Office',    shopper:'[ACTION REQUIRED] Verify Your Payment Method — Account Team' },
+  };
+  const greetMap = {
+    generic:   { employee:'Dear Employee,', student:'Dear Student,', shopper:'Dear Valued Customer,' },
+    firstname: { employee:'Dear Sarah,',    student:'Dear Sarah,',   shopper:'Dear Sarah,' },
+  };
+  const pressureMap = {
+    suspend: 'We have detected <b>unusual activity</b> on your account. It will be <b>permanently suspended within 24 hours</b> unless you verify your identity immediately.',
+    breach:  'We detected a sign-in from <b>Russia (Moscow, 2:14 AM)</b>. If this was not you, your account may be compromised. Secure it immediately.',
+    overdue: 'Our records show an <b>overdue balance</b> on your account. Failure to resolve within 24 hours may result in <b>account suspension and legal proceedings</b>.',
+    expiry:  'You have been selected to receive a reward as part of our appreciation programme. Your reward is reserved — but it <b>expires in 48 hours</b>. Act now before it is reassigned.',
+    limited: 'You have been <b>pre-selected</b> for this reward. Only <b>3 remain for your region</b>. Confirm your selection immediately before your slot is given to someone else.',
+    survey:  'Complete a quick <b>30-second survey</b> to receive your reward. This offer is exclusive to selected recipients — just verify your details to claim.',
+    pwreset: 'As part of our <b>security audit</b>, all users are required to reset their passwords by <b>end of day Friday</b>. Failure to comply may result in your account being locked.',
+    policy:  'Our records indicate your account is <b>non-compliant</b> with our updated policy. Please verify your details immediately to avoid suspension.',
+    ceo:     'Hi Sarah,<br><br>I need you to action an <b>urgent request</b> before close of business today. Please use the link below and keep this confidential for now.',
+  };
+  const ctaMap = {
+    fakelink: () => {
+      const labels = { urgency:'Verify My Account', reward:'Sign In to Claim', authority:'Access the Portal' };
+      const urls = {
+        urgency:    { employee:'http://globalcorp-security-verify.net/login', student:'http://student-portal-verify.co/login',   shopper:'http://paypal-secure-verify.xyz/account' },
+        reward:     { employee:'http://staff-rewards-hub.net/claim',          student:'http://student-voucher-claim.co/verify',  shopper:'http://amazon-giftcard-claim.net/login' },
+        authority:  { employee:'http://it-helpdesk-portal.co/reset',          student:'http://registry-student-portal.co/update',shopper:'http://account-verify-secure.com/payment' },
+      };
+      const url = ((urls[c.subjectTactic]||{})[c.target]) || 'http://secure-verify.xyz';
+      return `<a class="ep-cta" href="#">${labels[c.subjectTactic]||'Click Here'}</a><br><small style="color:#888;font-size:10px;margin-top:4px;display:block">${url}</small>`;
+    },
+    attachment: () => `<div style="background:#f5f5f5;border:1px solid #ddd;padding:8px 10px;border-radius:3px;margin-top:8px;font-size:11px;">📎 urgent_notice.doc (52KB) — <span style="color:#0078d4">Open Document</span></div>`,
+    survey: () => {
+      const labels = { employee:'Claim My Bonus →', student:'Claim My Voucher →', shopper:'Claim My Gift Card →' };
+      const urls   = { employee:'http://staff-rewards-hub.net/survey', student:'http://student-voucher-claim.co/survey', shopper:'http://customer-rewards-survey.com/claim' };
+      return `<a class="ep-cta" href="#" style="background:#e07b00;">${labels[c.target]||'Claim Now →'}</a><br><small style="color:#888;font-size:10px;margin-top:4px;display:block">${urls[c.target]||'http://rewards-claim.com'}</small>`;
+    },
+    reply: () => `<div style="background:#fff8e1;border:1px solid #ffe082;padding:8px 10px;border-radius:3px;margin-top:8px;font-size:11px;color:#555;">Please reply with your <b>current password</b> so our team can migrate your account safely.</div>`,
+  };
+  const orgNames = { employee:'IT Security Team', student:'University Registry', shopper:'Customer Care Team' };
+
+  const from     = c.senderType   ? getSenderString(c.senderType) : '<span style="color:#bbb">—</span>';
+  const subject  = c.subjectTactic? (subjectMap[c.subjectTactic]||{})[c.target] || '' : '<span style="color:#bbb">—</span>';
+  const greeting = c.greeting     ? (greetMap[c.greeting]||{})[c.target] || '' : '';
+  const body     = c.pressure     ? pressureMap[c.pressure] || '' : '';
+  const ctaFn    = c.ctaType      ? ctaMap[c.ctaType] : null;
+  const cta      = ctaFn          ? ctaFn() : '';
+  const org      = orgNames[c.target] || 'Security Team';
+
+  el.innerHTML = `
+    <div class="ep-header">
+      <div class="ep-row"><span class="ep-label">From:</span><span style="font-size:11px;word-break:break-all;">${from}</span></div>
+      <div class="ep-row"><span class="ep-label">Subject:</span><span style="font-size:11px;">${subject}</span></div>
+    </div>
+    <div class="ep-body">
+      ${greeting ? `<p style="margin-bottom:10px;">${greeting}</p>` : ''}
+      ${body     ? `<p style="margin-bottom:12px;">${body}</p>` : ''}
+      ${cta}
+      ${body     ? `<p style="margin-top:14px;color:#666;font-size:11px;">Kind regards,<br>${org}</p>` : ''}
+    </div>`;
+}
+
+// ── OPTION BUTTON BUILDER ─────────────────────────────────────────────────────
+// Uses data-idx to look up option data at click time — NO string interpolation in onclick
+function makeOptButton(groupId, o, idx, dataKey) {
+  const selected = choices[groupId] === o.val;
+  const whyShort = o.why.length > 75 ? o.why.substring(0,75)+'...' : o.why;
+  return `<button class="opt-btn ${selected?'selected':''}" 
+    id="opt_${groupId}_${idx}" 
+    data-group="${groupId}" 
+    data-idx="${idx}" 
+    data-datakey="${dataKey||groupId}"
+    onclick="handleOptClick(this)">
+    <span>${o.icon ? o.icon+' ' : ''}${o.label}<span class="opt-sublabel"> ${o.sublabel||''}</span></span>
+    <span class="opt-why">${whyShort}</span>
+  </button>`;
+}
+
+// Central click handler — reads data from JS objects, not from the DOM string
+function handleOptClick(btn) {
+  const groupId = btn.dataset.group;
+  const idx     = parseInt(btn.dataset.idx);
+  const dataKey = btn.dataset.datakey;
+
+  // Look up the option object safely
+  let opt = null;
+  if (dataKey === 'target')        opt = targetOpts[idx];
+  else if (dataKey === 'goal')     opt = goalOpts[idx];
+  else if (dataKey === 'senderType') opt = getSenderOptions()[idx];
+  else if (dataKey === 'subjectTactic') opt = getSubjectOptions()[idx];
+  else if (dataKey === 'greeting') opt = (bodyOptions[choices.subjectTactic||'urgency'].greeting.options)[idx];
+  else if (dataKey === 'pressure') opt = (bodyOptions[choices.subjectTactic||'urgency'].pressure.options)[idx];
+  else if (dataKey === 'ctaType')  opt = (ctaOptions[choices.subjectTactic||'urgency'])[idx];
+
+  if (!opt) return;
+
+  // Reset dependent choices when subject or target changes
+  if (groupId === 'subjectTactic') { choices.greeting = null; choices.pressure = null; choices.ctaType = null; }
+  if (groupId === 'target')        { choices.senderType = null; }
+
+  choices[groupId] = opt.val;
+
+  // Update button styles
+  const container = document.getElementById('opts_'+groupId);
+  if (container) container.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  // Show why box
+  const wb = document.getElementById('why_'+groupId);
+  if (wb) { wb.textContent = '⚡ ' + opt.why; wb.classList.add('show'); }
+
+  // Update next button
+  const nb = document.getElementById('nextBtn');
+  if (nb) nb.disabled = !canAdvance();
+
+  updatePreview();
+}
+
+// Static option arrays (used by handleOptClick for target/goal)
+const targetOpts = [
+  { val:'student',  label:'A college student',  why:'Students have university portals, student finance, and streaming subscriptions — all easy to impersonate' },
+  { val:'employee', label:'A company employee', why:'Employees have work credentials, payroll systems, and corporate networks worth targeting' },
+  { val:'shopper',  label:'An online shopper',  why:'Shoppers constantly receive order, delivery, and payment emails — very easy to blend in with' },
+];
+const goalOpts = [
+  { val:'creds',   label:'Steal login credentials',     why:'Credentials unlock accounts, enable lateral movement, and sell for high value on dark web markets' },
+  { val:'payment', label:'Trick them into a payment',   why:'Payment fraud yields immediate financial gain with low traceability' },
+  { val:'malware', label:'Get them to install malware', why:'Malware provides persistent access — keylogging, ransomware, and network pivoting all become possible' },
+];
+
+// ── GROUP BLOCK RENDERER ──────────────────────────────────────────────────────
+function renderGroupBlock(group, groupId, dataKey) {
+  const dk = dataKey || groupId;
+  const currentWhy = group.options.find(o => o.val === choices[groupId])?.why || '';
+  return `<div class="choice-group">
+    <div class="choice-q">${group.q} <span class="q-tag">${group.tag}</span></div>
+    <div class="options" id="opts_${groupId}">${group.options.map((o,i) => makeOptButton(groupId, o, i, dk)).join('')}</div>
+    <div class="why-box ${choices[groupId]?'show':''}" id="why_${groupId}">${choices[groupId]?'⚡ '+currentWhy:''}</div>
+  </div>`;
+}
+
+// ── CAN ADVANCE ───────────────────────────────────────────────────────────────
+function canAdvance() {
+  const id = steps[currentStep].id;
+  if (id==='brief')   return !!(choices.target && choices.goal);
+  if (id==='sender')  return !!choices.senderType;
+  if (id==='subject') return !!choices.subjectTactic;
+  if (id==='body')    return !!(choices.greeting && choices.pressure);
+  if (id==='cta')     return !!choices.ctaType;
+  return true;
+}
+
+// ── STEP RENDERERS ────────────────────────────────────────────────────────────
+function renderBrief() {
+  return `<div><div class="section-tag">PHASE 01 // TARGET</div><div class="section-title">Choose Your Target & Goal</div></div>
+    <div class="choice-grid">
+      ${renderGroupBlock({q:'Who is your target?',tag:'VICTIM PROFILE',options:targetOpts},'target','target')}
+      ${renderGroupBlock({q:'What do you want from them?',tag:'ATTACK OBJECTIVE',options:goalOpts},'goal','goal')}
+    </div>
+    <div class="nav-row"><button class="btn btn-primary" id="nextBtn" onclick="nextStep()" ${canAdvance()?'':'disabled'}>Next →</button></div>`;
+}
+
+function renderSender() {
+  const opts = getSenderOptions();
+  const notes = { student:'You are targeting a student — university and streaming sender addresses are most convincing.', employee:'You are targeting an employee — internal IT or HR addresses are the most trusted by staff.', shopper:'You are targeting a shopper — spoofing payment platforms like PayPal or Amazon is most effective.' };
+  return `<div><div class="section-tag">PHASE 02 // SENDER</div><div class="section-title">Craft the Sender Address</div></div>
+    <div class="context-note">💡 ${notes[choices.target]||''}</div>
+    <div class="choice-grid">${renderGroupBlock({q:'Which spoofing technique do you use?',tag:'SPOOFING METHOD',options:opts},'senderType','senderType')}</div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep()">← Back</button><button class="btn btn-primary" id="nextBtn" onclick="nextStep()" ${canAdvance()?'':'disabled'}>Next →</button></div>`;
+}
+
+function renderSubject() {
+  const opts = getSubjectOptions();
+  return `<div><div class="section-tag">PHASE 02 // SUBJECT</div><div class="section-title">Write the Subject Line</div></div>
+    <div class="choice-grid">${renderGroupBlock({q:'What psychological trigger do you use?',tag:'MANIPULATION TACTIC',options:opts},'subjectTactic','subjectTactic')}</div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep()">← Back</button><button class="btn btn-primary" id="nextBtn" onclick="nextStep()" ${canAdvance()?'':'disabled'}>Next →</button></div>`;
+}
+
+function renderBody() {
+  const tactic = choices.subjectTactic || 'urgency';
+  const opts   = bodyOptions[tactic];
+  const notes  = { urgency:'Urgency subject chosen — body options are all fear or threat-based to stay consistent.', reward:'Reward subject chosen — body options focus on building excitement and urgency to claim.', authority:'Authority subject chosen — body options mirror real IT and admin communication styles.' };
+  return `<div><div class="section-tag">PHASE 02 // BODY</div><div class="section-title">Build the Email Body</div></div>
+    <div class="context-note">💡 ${notes[tactic]||''}</div>
+    <div class="choice-grid">
+      ${renderGroupBlock(opts.greeting,'greeting','greeting')}
+      ${renderGroupBlock(opts.pressure,'pressure','pressure')}
+    </div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep()">← Back</button><button class="btn btn-primary" id="nextBtn" onclick="nextStep()" ${canAdvance()?'':'disabled'}>Next →</button></div>`;
+}
+
+function renderCta() {
+  const tactic = choices.subjectTactic || 'urgency';
+  const opts   = ctaOptions[tactic];
+  const notes  = { urgency:'Urgency phishing pairs best with fake logins or malicious attachments.', reward:'Reward phishing usually harvests data via a claim form or a fake login.', authority:'Authority phishing uses fake portals, credential reply requests, or malicious documents.' };
+  return `<div><div class="section-tag">PHASE 02 // HOOK</div><div class="section-title">Add the Call to Action</div></div>
+    <div class="context-note">💡 ${notes[tactic]||''}</div>
+    <div class="choice-grid">${renderGroupBlock({q:'What does the victim click or do?',tag:'ATTACK VECTOR',options:opts},'ctaType','ctaType')}</div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep()">← Back</button><button class="btn btn-primary" id="nextBtn" onclick="nextStep()" ${canAdvance()?'':'disabled'}>View the Reveal →</button></div>`;
+}
+
+function renderReveal() {
+  const c = choices;
+  const conseqMap = {
+    creds:   { attacker:['Access victim accounts','Reach banking and shopping','Pivot to linked accounts','Sell on dark web markets'],  victim:['Locked out of accounts','Identity theft risk','Financial loss','Cascading breaches'] },
+    payment: { attacker:['Immediate financial gain','Untraceable transfer','Possible repeat billing'],                                   victim:['Direct financial loss','Chargebacks may fail','Emotional distress','Card compromised'] },
+    malware: { attacker:['Persistent device access','Keylog all passwords','Deploy ransomware','Pivot corporate network'],               victim:['All passwords captured','Files encrypted or stolen','Device access compromised','Used as botnet node'] },
+  };
+  const cons = conseqMap[c.goal] || conseqMap.creds;
+
+  const senderFlagMap = {
+    internal:     { label:'Fake internal domain',        detail:'globalcorp-support.net looks internal but is not — always check the full domain against your company real one.' },
+    hr:           { label:'Spoofed HR sender',           detail:'companyhub-portal.com sounds plausible but is a lookalike. HR emails warrant extra verification, not less.' },
+    display_corp: { label:'Hidden real sender',          detail:'Display shows IT Support but the real address is a Gmail. Always expand the sender field to see the truth.' },
+    uni:          { label:'Fake university portal',      detail:'studentportal-help.co mimics a uni URL but is unaffiliated. Your university uses an official .ac.uk or .edu domain.' },
+    spotify:      { label:'Lookalike streaming domain',  detail:'spotify-accounts.net is not spotify.com — one extra word in the domain is all it takes to deceive.' },
+    display_uni:  { label:'Spoofed display name',        detail:'Display shows Student Finance but it is a Gmail. Real student finance bodies use official government domains.' },
+    lookalike:    { label:'Lookalike domain',            detail:'paypa1.com — the l is replaced with a 1. A single character swap fools most people reading quickly.' },
+    subdomain:    { label:'Fake subdomain',              detail:'The real domain is everything after the last dot — not amazon in the middle of the address.' },
+    display_shop: { label:'Hidden real sender',          detail:'Display says PayPal Security but the address is a random Gmail. Always expand sender details.' },
+  };
+  const subjectFlagMap = {
+    urgency:   { label:'Artificial urgency',         detail:'Real companies do not threaten 24-hour account deletion via cold email. Urgency is a manipulation tactic, not a service procedure.' },
+    reward:    { label:'Unsolicited prize',           detail:'You did not enter a competition. Unexpected reward emails are a classic social engineering vector — if you did not enter, you did not win.' },
+    authority: { label:'Authority impersonation',    detail:'ACTION REQUIRED framing and official language create compliance pressure without any real justification or verification.' },
+  };
+  const greetFlag = c.greeting === 'generic'
+    ? { label:'Generic greeting',       detail:'Any company or institution that holds your account knows your name. Dear Valued Customer means they do not — mass phish giveaway.' }
+    : { label:'Name from breach data',  detail:'First-name-only personalisation often comes from leaked datasets, not from a legitimate sender who actually knows you.' };
+  const pressureFlagMap = {
+    suspend: { label:'Countdown-to-loss threat',     detail:'A 24-hour account deletion deadline removes time to verify. Real services do not operate this way.' },
+    breach:  { label:'Fake specificity',             detail:'Invented details like Russia at 2:14 AM feel credible but are fabricated purely to maximise panic.' },
+    overdue: { label:'Legal threat framing',         detail:'Legal language shuts down critical thinking by triggering fear of serious personal consequences.' },
+    expiry:  { label:'Expiring reward (loss aversion)', detail:'Loss aversion means people fear losing a reward more than they value gaining it — even when the reward is fake.' },
+    limited: { label:'Artificial scarcity',          detail:'Only 3 left triggers competitive instinct — acting fast feels more important than acting carefully.' },
+    survey:  { label:'Low-friction entry point',     detail:'A 30-second survey feels harmless — victims do not realise they are handing over personal data.' },
+    pwreset: { label:'Mandatory policy framing',     detail:'Organisation-wide mandates feel non-optional. Users comply without questioning the authenticity of the source.' },
+    policy:  { label:'Compliance violation threat',  detail:'Fear of professional or academic consequences stops victims from pausing to verify the email.' },
+    ceo:     { label:'Executive or CEO fraud',       detail:'Hierarchy pressure makes people reluctant to question or delay requests from leadership.' },
+  };
+  const ctaFlagMap = {
+    fakelink:   { label:'Misleading button URL',          detail:'The button text looks safe; the URL behind it goes somewhere dangerous. Always hover before you click.' },
+    attachment: { label:'Malicious attachment',           detail:'Unexpected document attachments frequently carry macro-based malware. Never enable macros on unsolicited files.' },
+    survey:     { label:'Data-harvesting claim form',     detail:'A claim form for a prize collects personal details and credentials under a perfectly plausible cover.' },
+    reply:      { label:'Password requested by email',    detail:'No legitimate organisation ever asks for your password via email. This is always a social engineering attack.' },
+  };
+
+  const allFlags = [senderFlagMap[c.senderType], subjectFlagMap[c.subjectTactic], greetFlag, pressureFlagMap[c.pressure], ctaFlagMap[c.ctaType]].filter(Boolean);
+
+  return `<div><div class="section-tag">PHASE 03 // REVEAL</div><div class="section-title">Here is What You Built</div></div>
+    <p style="font-size:0.85rem;color:var(--text-dim);line-height:1.6;">You built a <strong style="color:var(--accent2)">${c.subjectTactic}-based phishing email</strong> targeting a <strong style="color:var(--accent2)">${c.target}</strong> using ${allFlags.length} attack techniques. Every choice has a real psychological basis.</p>
+    <div class="consequence-box"><div class="con-title">// ATTACK OUTCOME</div><div class="con-cols">
+      <div class="con-col attacker"><h4>🎯 ATTACKER GAINS</h4><ul>${cons.attacker.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="con-col victim"><h4>💀 VICTIM LOSES</h4><ul>${cons.victim.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div></div>
+    <div style="font-family:var(--mono);font-size:0.7rem;color:var(--accent);letter-spacing:2px;">RED FLAGS IN YOUR EMAIL</div>
+    <div class="flags-list">${allFlags.map((f,i)=>`<div class="flag-item"><div class="flag-num">0${i+1}</div><div class="flag-text"><strong>${f.label}</strong><span>${f.detail}</span></div></div>`).join('')}</div>
+    <div class="nav-row"><button class="btn btn-primary" onclick="startQuiz()">Proceed to Reflection Quiz →</button></div>`;
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────────
+const allQuestions = [
+  { q:'You receive an email about an expiring $500 gift card. What should you do first?', options:[
+    {text:'Click Claim Now quickly before it expires',correct:false,feedback:'❌ Expiry urgency is a manipulation tactic — designed to make you skip verification. Always slow down.'},
+    {text:'Hover over the link to inspect the real URL',correct:true,feedback:'✅ Correct! Hovering reveals where the link actually goes. If it is not the retailer official domain, it is a phish.'},
+    {text:'Reply to the email to ask if it is legitimate',correct:false,feedback:'❌ Replying tells the attacker your address is active. Go directly to the company website instead.'},
+    {text:'Forward it to friends so they can claim one too',correct:false,feedback:'❌ This spreads the phishing link. Report it to your email provider instead.'},
+  ]},
+  { q:'An IT email uses sender address "it-support@company-helpdesk.net" but your company domain is "company.com". What is the red flag?', options:[
+    {text:'The email is too formal in tone',correct:false,feedback:'❌ Tone is not the issue here.'},
+    {text:'IT teams never send emails about passwords',correct:false,feedback:'❌ They sometimes do. The problem is specifically the domain mismatch.'},
+    {text:'The sending domain does not match the company real domain',correct:true,feedback:'✅ Correct! company-helpdesk.net is not company.com. Domain mismatch is a definitive phishing signal.'},
+    {text:'It used a first name in the greeting',correct:false,feedback:'❌ That can be a yellow flag, but the domain mismatch is the definitive red flag here.'},
+  ]},
+  { q:'Why is personalisation (using your first name) in a phishing email more dangerous than a generic greeting?', options:[
+    {text:'It means the sender has accessed official records',correct:false,feedback:'❌ First names are easily obtained from LinkedIn, breached databases, or even public email addresses.'},
+    {text:'It creates a false sense of trust and legitimacy',correct:true,feedback:'✅ Correct! Seeing your name makes the email feel personally addressed rather than a mass attack — lowering your guard.'},
+    {text:'Generic greetings are actually more suspicious',correct:false,feedback:'❌ Both are red flags in different ways. Personalisation is more dangerous because it feels less suspicious.'},
+    {text:'It proves the sender knows where you work',correct:false,feedback:'❌ Names can be purchased in bulk data sets — it proves nothing about the sender legitimacy.'},
+  ]},
+  { q:'What is typosquatting and why is it effective?', options:[
+    {text:'Sending emails with deliberate typos to seem more human',correct:false,feedback:'❌ That is a different tactic. Typosquatting is about domain names, not email content.'},
+    {text:'Registering a domain with a small spelling change to impersonate a real brand',correct:true,feedback:'✅ Correct! A typosquatted domain like paypa1.com looks nearly identical at a glance — a single character change fools most people.'},
+    {text:'Hacking into the real company email server',correct:false,feedback:'❌ That is email compromise — typosquatting is simpler and cheaper, which is why it is so prevalent.'},
+    {text:'Adding extra words to a domain like secure-paypal.com',correct:false,feedback:'❌ That is a lookalike subdomain tactic. Typosquatting specifically involves character substitution in the domain name itself.'},
+  ]},
+  { q:'A colleague forwards you an email saying only 3 spots left for a staff prize. Should you be suspicious?', options:[
+    {text:'No — scarcity claims are usually genuine in company emails',correct:false,feedback:'❌ Only X left is one of the most common pressure tactics in phishing — even in internal-looking emails.'},
+    {text:'Only if it came from outside the company',correct:false,feedback:'❌ Internal-looking emails can be spoofed too — always check the sending domain.'},
+    {text:'Yes — artificial scarcity is a classic manipulation tactic designed to bypass careful thinking',correct:true,feedback:'✅ Correct! Scarcity triggers competitive instinct. The pressure to act fast is exactly what the attacker wants.'},
+    {text:'No — your colleague vouches for it',correct:false,feedback:'❌ Your colleague may have forwarded a phishing email without realising. Always verify at the source.'},
+  ]},
+  { q:'An email from Student Finance asks you to verify your bank details urgently. What is the safest response?', options:[
+    {text:'Click the link and update your details — it sounds official',correct:false,feedback:'❌ Urgency plus a credential request is a classic phishing combination. Never click email links for financial updates.'},
+    {text:'Reply asking for more information',correct:false,feedback:'❌ Replying to a phishing email confirms your address is active. Go to the official website directly.'},
+    {text:'Go directly to the official Student Finance website by typing the URL yourself',correct:true,feedback:'✅ Correct! Never use links from emails for anything financial. Type the official URL yourself or use a saved bookmark.'},
+    {text:'Call the number printed in the email',correct:false,feedback:'❌ Phone numbers in phishing emails connect to the attacker. Always find contact details on the official website.'},
+  ]},
+  { q:'What makes a mandatory compliance email from IT particularly effective as a phishing lure?', options:[
+    {text:'IT emails always contain attachments',correct:false,feedback:'❌ That is not inherently true, and attachments alone do not make a phish effective.'},
+    {text:'Compliance requests create fear of professional consequences, so people act without questioning',correct:true,feedback:'✅ Correct! Fear of being non-compliant overrides the instinct to verify the email authenticity.'},
+    {text:'Most people enjoy completing compliance tasks quickly',correct:false,feedback:'❌ The opposite — people dislike compliance tasks, but the urgency to clear them is what attackers exploit.'},
+    {text:'IT never sends fake emails to internal staff',correct:false,feedback:'❌ Attackers frequently impersonate IT — it is one of the most trusted internal departments.'},
+  ]},
+  { q:'Which part of an email address reveals the true sender?', options:[
+    {text:'The display name shown in your inbox',correct:false,feedback:'❌ Display names are entirely under the sender control — anyone can set theirs to anything they choose.'},
+    {text:'The domain after the @ symbol',correct:true,feedback:'✅ Correct! The domain after @ is the authoritative identifier. Always check it matches the organisation official domain exactly.'},
+    {text:'The subject line',correct:false,feedback:'❌ Subject lines are completely controlled by the sender and carry no authentication information whatsoever.'},
+    {text:'The email signature at the bottom',correct:false,feedback:'❌ Signatures are just text — they can say anything and are not technically verified in any way.'},
+  ]},
+  { q:'You get a university email saying your account had a login from Moscow at 3:22 AM. Why might you feel compelled to act?', options:[
+    {text:'Because the university has sophisticated monitoring systems',correct:false,feedback:'❌ The specificity is fabricated — it is designed to feel credible, not because it reflects real monitoring.'},
+    {text:'Because fake specificity makes the threat feel personal and credible, bypassing scepticism',correct:true,feedback:'✅ Correct! Invented details create an illusion of legitimacy. Real security alerts always link to the official app, not an email link.'},
+    {text:'Because Moscow-based logins are always suspicious',correct:false,feedback:'❌ The location is invented — it could say anywhere. The psychological trick is the specificity itself, not the geography.'},
+    {text:'Because university accounts are frequently targeted by hackers',correct:false,feedback:'❌ While true in general, this detail is fabricated to manufacture urgency — it is not drawn from real monitoring data.'},
+  ]},
+];
+
+function pickRoundQuestions() {
+  return [...allQuestions].sort(() => Math.random()-0.5).slice(0, 5);
+}
+
+// Called from the Reveal button — ensures questions are initialised
+function startQuiz() {
+  if (!roundQuestions || roundQuestions.length === 0) {
+    roundQuestions = pickRoundQuestions();
+  }
+  currentStep = 6;
+  renderStepsList();
+  renderRight();
+  document.querySelector('.right-panel').scrollTop = 0;
+}
+
+function renderQuiz() {
+  if (quizDone) return renderQuizScore();
+  if (!roundQuestions || roundQuestions.length === 0) { roundQuestions = pickRoundQuestions(); }
+
+  const q     = roundQuestions[currentQ];
+  const total = roundQuestions.length;
+  const answeredCount = quizAnswers.filter(x => x !== undefined).length;
+  const pct   = Math.round((answeredCount / total) * 100);
+  const answered = quizAnswers[currentQ] !== undefined;
+
+  return `
+    <div><div class="section-tag">PHASE 03 // REFLECTION</div><div class="section-title">Flip the Script</div></div>
+    <div class="round-badge">ROUND ${quizRound} OF 3</div>
+    <div class="quiz-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${answeredCount}/${total} answered</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-card-header">
+        <div class="quiz-q-num">QUESTION ${currentQ+1} OF ${total}</div>
+        <div class="quiz-q-text">${q.q}</div>
+      </div>
+      <div class="quiz-card-body">
+        ${q.options.map((o,oi) => {
+          let cls = '';
+          if (answered) { cls = o.correct ? 'correct' : (quizAnswers[currentQ+'_chosen']===oi ? 'wrong' : ''); }
+          return `<button class="quiz-opt ${cls}" onclick="answerQ(${oi})" ${answered?'disabled':''}>${o.text}</button>`;
+        }).join('')}
+        <div class="quiz-feedback ${answered?'show':''} ${answered?(quizAnswers[currentQ]?'good':'bad'):''}">${answered ? q.options.find(o=>o.correct).feedback + (!quizAnswers[currentQ] ? ' ' + (q.options[quizAnswers[currentQ+'_chosen']]?.feedback||'') : '') : ''}</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      ${currentQ > 0 ? `<button class="btn btn-ghost btn-sm" onclick="prevQ()">← Prev</button>` : ''}
+      ${answered && currentQ < total-1 ? `<button class="btn btn-primary btn-sm" onclick="nextQ()">Next Question →</button>` : ''}
+      ${answered && currentQ === total-1 ? `<button class="btn btn-primary" onclick="finishQuiz()">See My Score →</button>` : ''}
+    </div>`;
+}
+
+function answerQ(oi) {
+  const q = roundQuestions[currentQ];
+  const correct = q.options[oi].correct;
+  quizAnswers[currentQ] = correct;
+  quizAnswers[currentQ+'_chosen'] = oi;
+  renderRight();
+}
+
+function prevQ() { currentQ = Math.max(currentQ-1, 0); renderRight(); }
+function nextQ() { currentQ = Math.min(currentQ+1, roundQuestions.length-1); renderRight(); }
+function finishQuiz() { quizDone = true; renderRight(); }
+
+function renderQuizScore() {
+  const score = quizAnswers.filter((a,i) => typeof i === 'number' && a === true).length;
+  // Count only numeric keys
+  let correctCount = 0;
+  for (let i = 0; i < roundQuestions.length; i++) { if (quizAnswers[i] === true) correctCount++; }
+  const total = roundQuestions.length;
+  const [msg,color] = correctCount===total ? ['Perfect round! You are thinking like a defender.','var(--green)'] : correctCount>=Math.ceil(total*0.6) ? ['Solid effort — review the ones you missed.','var(--accent)'] : ['Keep going — re-read the explanations and try another round.','var(--accent2)'];
+  return `<div><div class="section-tag">PHASE 03 // REFLECTION</div><div class="section-title">Round ${quizRound} Complete</div></div>
+    <div class="score-box"><div class="score-num" style="color:${color}">${correctCount}/${total}</div><div class="score-label">correct in round ${quizRound}</div><div class="score-msg">${msg}</div></div>
+    <div style="background:#fff;border-radius:6px;padding:16px;font-size:0.82rem;line-height:1.8;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">// KEY TAKEAWAYS</div>
+      <p style="color:var(--text-dim)">🔍 <strong style="color:var(--text)">Check the sender domain</strong> — not the display name. The real domain is everything after the @ symbol.</p>
+      <p style="color:var(--text-dim);margin-top:6px">⏸️ <strong style="color:var(--text)">Urgency and rewards are red flags</strong> — both pressure you to act before you think. Always pause.</p>
+      <p style="color:var(--text-dim);margin-top:6px">🌐 <strong style="color:var(--text)">Never use links from emails</strong> — type the URL yourself or use a saved bookmark.</p>
+      <p style="color:var(--text-dim);margin-top:6px">📞 <strong style="color:var(--text)">Verify out-of-band</strong> — call using a number from the official website, never from the email itself.</p>
+    </div>
+    <div class="nav-row">
+      ${quizRound < 3 ? `<button class="btn btn-primary" onclick="nextRound()">Play Round ${quizRound+1} →</button>` : `<button class="btn btn-primary" onclick="restart()">Start a New Build ↺</button>`}
+      <button class="btn btn-ghost" onclick="restart()">New Build ↺</button>
+    </div>`;
+}
+
+function nextRound() { quizRound++; quizAnswers = []; currentQ = 0; quizDone = false; roundQuestions = pickRoundQuestions(); renderRight(); }
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function renderStepsList() {
+  const list = document.getElementById('stepsList');
+  list.innerHTML = '';
+  steps.forEach((s,i) => {
+    const cls = i===currentStep?'active':i<currentStep?'done':'inactive';
+    list.innerHTML += `<div class="step-item ${cls}"><div class="step-num">${i<currentStep?'✓':i+1}</div><div>${s.label}</div></div>`;
+  });
+  document.getElementById('phaseTitle').textContent = phases[currentStep];
+}
+
+function nextStep() {
+  if (!canAdvance()) return;
+  if (currentStep === 5) { roundQuestions = pickRoundQuestions(); quizAnswers = []; currentQ = 0; quizDone = false; }
+  currentStep++;
+  renderStepsList(); renderRight();
+  document.querySelector('.right-panel').scrollTop = 0;
+}
+function prevStep() { currentStep--; renderStepsList(); renderRight(); document.querySelector('.right-panel').scrollTop = 0; }
+function restart() { choices={}; currentStep=0; quizAnswers=[]; quizDone=false; quizRound=1; currentQ=0; roundQuestions=[]; renderStepsList(); updatePreview(); renderRight(); }
+
+function renderRight() {
+  const panel = document.getElementById('rightPanel');
+  const id = steps[currentStep].id;
+  if (id==='brief')   { panel.innerHTML=renderBrief();   return; }
+  if (id==='sender')  { panel.innerHTML=renderSender();  return; }
+  if (id==='subject') { panel.innerHTML=renderSubject(); return; }
+  if (id==='body')    { panel.innerHTML=renderBody();    return; }
+  if (id==='cta')     { panel.innerHTML=renderCta();     return; }
+  if (id==='reveal')  { panel.innerHTML=renderReveal();  return; }
+  if (id==='quiz')    { panel.innerHTML=renderQuiz();    return; }
+}
+
+renderStepsList(); renderRight(); updatePreview();
+</script>
+</body>
+</html>
